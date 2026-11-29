@@ -12,6 +12,7 @@
 3. **`tools/result` 里永不抛错**：整个回调包 try/catch。校验器炸了最多丢一次检查，绝不能弄坏用户的工具调用。
 4. **只观察**：不改工具入参、不改结果、不 `reject`。要拦截请用 `tools/pre-execute` 并单独论证。
 5. **别把兜底 catch 当成「校验通过」**：`runSyntaxCheck` 最外层 catch 只兜真意外；某一类校验失败必须在自己分支里返回 `ok:false`（JSON 分支已踩过，见 README「实测经验」）。
+6. **校验器是异步的（2026-11-29 审计）**：`runSyntaxCheck` 用 `execFile`（Promise），**别改回 `spawnSync`** —— 同步子进程会把宿主事件循环卡住（单次上限 20s）。`tools/result` 回调也 `await` 它；队列与下一步回灌的语义不变。
 
 ## 改完要做的
 

@@ -47,8 +47,8 @@ function harness(rawConfig) {
   }
   apply(ctx, rawConfig)
   const byEvent = (event) => handlers.filter((h) => h.event === event)
-  const result = (exec) => {
-    for (const h of byEvent('tools/result')) h.handler(exec)
+  const result = async (exec) => {
+    for (const h of byEvent('tools/result')) await h.handler(exec)
   }
   const step = (payload, decision = { kind: 'enter', messages: [] }) => {
     const last = byEvent('agent/pre-step')
@@ -70,7 +70,7 @@ const enterPayload = { agent, turn: 1, step: 2, signal: undefined }
 
 test('坏文件 → 下一步注入一条带路径与错误的用户消息，再下一步清空', async () => {
   const { result, step } = harness()
-  result({ name: 'write', arguments: { file_path: bad } })
+  await result({ name: 'write', arguments: { file_path: bad } })
   const first = await step(enterPayload)
   assert.equal(first.messages.length, 1)
   const [message] = first.messages
@@ -85,24 +85,24 @@ test('坏文件 → 下一步注入一条带路径与错误的用户消息，再
 
 test('好文件不产生任何消息', async () => {
   const { result, step } = harness()
-  result({ name: 'write', arguments: { file_path: good } })
+  await result({ name: 'write', arguments: { file_path: good } })
   assert.equal((await step(enterPayload)).messages.length, 0)
 })
 
 test('edit 同样校验；read 之类的工具完全不看', async () => {
   const edited = harness()
-  edited.result({ name: 'edit', arguments: { file_path: bad } })
+  await edited.result({ name: 'edit', arguments: { file_path: bad } })
   assert.equal((await edited.step(enterPayload)).messages.length, 1)
 
   const read = harness()
-  read.result({ name: 'read', arguments: { file_path: bad } })
+  await read.result({ name: 'read', arguments: { file_path: bad } })
   assert.equal((await read.step(enterPayload)).messages.length, 0)
 })
 
 test('JSON / Python 也查，坏 JSON 与坏 .py 都会被拦下', async () => {
   const h = harness()
-  h.result({ name: 'write', arguments: { file_path: badJson } })
-  h.result({ name: 'write', arguments: { file_path: badPy } })
+  await h.result({ name: 'write', arguments: { file_path: badJson } })
+  await h.result({ name: 'write', arguments: { file_path: badPy } })
   const decision = await h.step(enterPayload)
   const text = decision.messages.map((m) => m.content[0].text).join('\n')
   assert.match(text, /bad\.json/)
@@ -111,7 +111,7 @@ test('JSON / Python 也查，坏 JSON 与坏 .py 都会被拦下', async () => {
 
 test('node_modules 里的文件跳过（不查也不报）', async () => {
   const h = harness()
-  h.result({ name: 'write', arguments: { file_path: badInNodeModules } })
+  await h.result({ name: 'write', arguments: { file_path: badInNodeModules } })
   assert.equal((await h.step(enterPayload)).messages.length, 0)
 })
 
@@ -122,7 +122,7 @@ test('同一路径只留最新一条，队列有上限', async () => {
     const f = join(dir, `q${i}.mjs`)
     writeFileSync(f, 'export const = 1\n')
     files.push(f)
-    h.result({ name: 'write', arguments: { file_path: f } })
+    await h.result({ name: 'write', arguments: { file_path: f } })
   }
   const decision = await h.step(enterPayload)
   const text = decision.messages[0].content[0].text
@@ -135,19 +135,19 @@ test('同一路径只留最新一条，队列有上限', async () => {
 
 test('abort 与 reject 时原样透传、不注入', async () => {
   const aborted = harness()
-  aborted.result({ name: 'write', arguments: { file_path: bad } })
+  await aborted.result({ name: 'write', arguments: { file_path: bad } })
   const withAbort = await aborted.step({ ...enterPayload, signal: { aborted: true } })
   assert.equal(withAbort.messages.length, 0)
 
   const rejected = harness()
-  rejected.result({ name: 'write', arguments: { file_path: bad } })
+  await rejected.result({ name: 'write', arguments: { file_path: bad } })
   const out = await rejected.step(enterPayload, { kind: 'reject' })
   assert.equal(out.kind, 'reject')
 })
 
 test('过期条目被丢弃（ttlMs 设成 1 毫秒）', async () => {
   const h = harness({ ttlMs: 1 })
-  h.result({ name: 'write', arguments: { file_path: bad } })
+  await h.result({ name: 'write', arguments: { file_path: bad } })
   await new Promise((r) => setTimeout(r, 15))
   assert.equal((await h.step(enterPayload)).messages.length, 0)
 })
@@ -157,7 +157,7 @@ test('enabled=false 不注册任何钩子', () => {
   apply(ctx, { enabled: false })
 })
 
-test('工具函数：路径提取 / 扩展名 / 错误摘要 / 配置归一', () => {
+test('工具函数：路径提取 / 扩展名 / 错误摘要 / 配置归一', async () => {
   assert.equal(extractPath({ name: 'write', arguments: { file_path: 'a.mjs' } }), 'a.mjs')
   assert.equal(extractPath({ name: 'write', arguments: '{"file_path":"b.json"}' }), 'b.json')
   assert.equal(extractPath({ name: 'write', arguments: 'not json' }), '')
@@ -176,10 +176,10 @@ test('工具函数：路径提取 / 扩展名 / 错误摘要 / 配置归一', ()
   assert.equal(normalizeConfig({ enabled: false }).enabled, false)
   assert.deepEqual(normalizeConfig({ skipDirs: ['tmp'] }).skipDirs, ['tmp'])
 
-  assert.equal(runSyntaxCheck(goodJson).ok, true)
-  assert.equal(runSyntaxCheck(badJson).ok, false)
-  assert.equal(runSyntaxCheck(good).ok, true)
-  assert.equal(runSyntaxCheck(bad).ok, false)
+  assert.equal((await runSyntaxCheck(goodJson)).ok, true)
+  assert.equal((await runSyntaxCheck(badJson)).ok, false)
+  assert.equal((await runSyntaxCheck(good)).ok, true)
+  assert.equal((await runSyntaxCheck(bad)).ok, false)
   assert.equal(shouldCheck(good, normalizeConfig()), true)
   assert.equal(shouldCheck(badInNodeModules, normalizeConfig()), false)
   assert.equal(shouldCheck(join(dir, 'missing.mjs'), normalizeConfig()), false)
