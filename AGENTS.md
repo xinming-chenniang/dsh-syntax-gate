@@ -25,7 +25,8 @@ node --test                                  # 10 个用例必须全绿
 
 ## 发布
 
-- 公开仓库 `xinming-chenniang/dsh-syntax-gate`；市场条目 `data/plugins/xinming-chenniang__dsh-syntax-gate.yml`（2026-11-29 建仓，满 1 天后投稿）。
+- 公开仓库 `xinming-chenniang/dsh-syntax-gate`；**npm `dsh-syntax-gate@0.1.0` 已发（2026-11-29）**；tag `v0.1.0` + Release 资产已建。
+- 市场条目 `data/plugins/xinming-chenniang__dsh-syntax-gate.yml` 已备（fork 分支 `syntax-gate-0.1.0`），2026-12-01 09:00 定时提 PR。
 - 包名**不要**改回 `dsh-verify-gate` 或 `dsh-write-gate`：两者在 npm 都已被别人占用（且都是同类件）。
 
 ## 拿不准时的判据
