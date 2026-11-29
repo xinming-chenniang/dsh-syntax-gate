@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Syntax gate",
+    "description": "After every write or edit of .js, .mjs, .cjs, .py or .json, runs the real parser and hands failures back to the model in the same turn."
+  }
+}
