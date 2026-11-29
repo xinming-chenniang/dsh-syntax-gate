@@ -1,4 +1,7 @@
-# AGENTS.md · dsh-verify-gate
+# AGENTS.md · dsh-syntax-gate
+
+> 2026-11-29 由 `dsh-verify-gate` 改名（`dsh-write-gate` 在 npm 已被同类包占用）。
+> 目录名、包名、patch id 三者现在都是 `dsh-syntax-gate`。
 
 改这个插件时容易踩的（不重复 README）。
 
@@ -13,15 +16,20 @@
 ## 改完要做的
 
 ```powershell
-cd D:\dsh\plugins\dsh-verify-gate
+cd D:\dsh\plugins\dsh-syntax-gate
 node --test                                  # 10 个用例必须全绿
 # 热生效：plugin_manager set_bundle 关一次再开（或重启应用）
 ```
 
 改 `package.json` 的 `bundles` 相关字段则必须重启应用。
 
+## 发布
+
+- 公开仓库 `xinming-chenniang/dsh-syntax-gate`；市场条目 `data/plugins/xinming-chenniang__dsh-syntax-gate.yml`（2026-11-29 建仓，满 1 天后投稿）。
+- 包名**不要**改回 `dsh-verify-gate` 或 `dsh-write-gate`：两者在 npm 都已被别人占用（且都是同类件）。
+
 ## 拿不准时的判据
 
 - **该不该加一种扩展名**：本机有没有 50ms 级的语法器？没有就别加（`.gd`/`.lua`/`.ps1` 属于这类）。
 - **该不该加 lint/测试**：不加。那是各项目 `npm run check` 的活，插件只做「落盘即可判」的硬错误。
-- **误报怎么降**：先看 `~/.dsh/logs` 里 `[verify-gate] 语法错误` 行；插件只报真正的解析失败，误报通常意味着校验器调用方式不对。
+- **误报怎么降**：先看 `~/.dsh/logs` 里 `[syntax-gate] 语法错误` 行；插件只报真正的解析失败，误报通常意味着校验器调用方式不对。

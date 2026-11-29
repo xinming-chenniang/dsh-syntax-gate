@@ -1,8 +1,7 @@
 {
-  "name": "dsh-verify-gate",
+  "name": "dsh-syntax-gate",
   "version": "0.1.0",
-  "private": true,
-  "description": "Syntax gate for AI edits: after write/edit, check .js/.mjs/.cjs/.py/.json; inject the parse errors back into the next step so the model fixes them immediately.",
+  "description": "Syntax gate for AI edits: after every write/edit of .js/.mjs/.cjs/.py/.json, run the real parser and inject the parse error into the next step so the model fixes it immediately. Observes only; never blocks a tool call.",
   "license": "MIT",
   "type": "module",
   "main": "./lib/index.js",
@@ -14,6 +13,18 @@
     "lib",
     "cordis.patch.yml",
     "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xinming-chenniang/dsh-syntax-gate.git"
+  },
+  "homepage": "https://github.com/xinming-chenniang/dsh-syntax-gate#readme",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "syntax",
+    "parse",
+    "gate"
   ],
   "dsh": {
     "bundle": {

@@ -1,10 +1,10 @@
-# dsh-verify-gate：AI 落盘后的语法闸门（宿主半部，无客户端）。
+# dsh-syntax-gate：AI 落盘后的语法闸门（宿主半部，无客户端）。
 #
 # insert 行的 id / name **必须等于包名**，否则静默装载不上（dsh-step-gate 同款写法）。
 #
 # 可覆盖的配置（在**profile 的** cordis.patch.yml 里加 id-targeted 条目）：
-#   - id: dsh-verify-gate
-#     name: dsh-verify-gate
+#   - id: dsh-syntax-gate
+#     name: dsh-syntax-gate
 #     config:
 #       enabled: true
 #       timeoutMs: 20000        # 单次语法校验上限
@@ -14,5 +14,5 @@
 #       skipDirs: [node_modules, .git, dist, build, coverage, __pycache__, .venv, venv, _trash]
 # 关掉：给 profile 该条目加 `disabled: true`（回滚 = 删这一行）。
 - insert:
-    - id: dsh-verify-gate
-      name: 'dsh-verify-gate'
+    - id: dsh-syntax-gate
+      name: 'dsh-syntax-gate'

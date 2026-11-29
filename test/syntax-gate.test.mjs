@@ -1,5 +1,5 @@
-// dsh-verify-gate 单测：不用宿主，假 ctx 抓两个钩子后直接喂 payload。
-// 跑法：node --test（本目录）或 node --test test/verify-gate.test.mjs
+// dsh-syntax-gate 单测：不用宿主，假 ctx 抓两个钩子后直接喂 payload。
+// 跑法：node --test（本目录）或 node --test test/syntax-gate.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -17,7 +17,7 @@ import {
   summarizeError,
 } from '../lib/index.js'
 
-const dir = mkdtempSync(join(tmpdir(), 'verify-gate-'))
+const dir = mkdtempSync(join(tmpdir(), 'syntax-gate-'))
 process.on('exit', () => rmSync(dir, { recursive: true, force: true }))
 
 const good = join(dir, 'good.mjs')
