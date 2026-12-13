@@ -1,7 +1,6 @@
 # AGENTS.md · dsh-syntax-gate
 
-> 2026-11-29 由 `dsh-verify-gate` 改名（`dsh-write-gate` 在 npm 已被同类包占用）。
-> 目录名、包名、patch id 三者现在都是 `dsh-syntax-gate`。
+> 目录名、包名、patch id 三者都是 `dsh-syntax-gate`。
 
 改这个插件时容易踩的（不重复 README）。
 
