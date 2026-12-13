@@ -1,6 +1,6 @@
 # dsh-syntax-gate · 落盘即校验的语法闸门
 
-> DSH 宿主插件（无界面）。`write` / `edit` 落盘后，按扩展名用**真解析器**检查一遍；
+> DSH 宿主插件（无界面）。`write` / `edit` / `apply_patch` 落盘后，按扩展名用**真解析器**检查一遍；
 > 失败就在模型下一步注入「文件 + 错误」，当步即可修。只观察，不拦截，不改工具结果。
 
 ## 它补的是哪一段
@@ -12,7 +12,7 @@ AI 写代码最容易坏的时机不是提交，而是**落盘那一刻**：写�
 
 | 事件 | 动作 |
 |---|---|
-| `tools/result`（`write` / `edit`） | 按扩展名校验：`.js/.mjs/.cjs` → `node --check`；`.py` → Python `compile()`（**不写 `__pycache__`**）；`.json` → `JSON.parse` |
+| `tools/result`（`write` / `edit` / `apply_patch`） | 按扩展名校验：`.js/.mjs/.cjs` → `node --check`；`.py` → Python `compile()`（**不写 `__pycache__`**）；`.json` → `JSON.parse`。`apply_patch` 一次可能改多个文件，逐个按补丁头行取路径 |
 | 校验失败 | 进队列（同路径只留最新，最多 5 条，10 分钟过期），不抛错、不改工具结果 |
 | `agent/pre-step` | 队列非空时把最多 3 条拼成一条用户消息注入，随后清空 |
 | 其它工具 / 其它扩展名 | 连读都不读（`.gd`/`.lua`/`.ps1` 没有 50ms 级语法器，故意不查） |

@@ -7,7 +7,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   apply,
+  extractPatchPaths,
   extractPath,
+  extractPaths,
   failText,
   kindOf,
   name,
@@ -155,6 +157,41 @@ test('过期条目被丢弃（ttlMs 设成 1 毫秒）', async () => {
 test('enabled=false 不注册任何钩子', () => {
   const ctx = { on() { throw new Error('不应注册钩子') }, logger: { warn() {} } }
   apply(ctx, { enabled: false })
+})
+
+test('apply_patch 也校验：多文件里坏文件报、好文件不报', async () => {
+  const h = harness()
+  const patch = [
+    '*** Begin Patch',
+    `*** Update File: ${good}`,
+    '@@',
+    '+export const ok = 2',
+    `*** Add File: ${bad}`,
+    '+export const = 1',
+    '*** End Patch',
+  ].join('\n')
+  await h.result({ name: 'apply_patch', arguments: { patch } })
+  const decision = await h.step(enterPayload)
+  assert.equal(decision.messages.length, 1)
+  const text = decision.messages[0].content[0].text
+  assert.match(text, /bad\.mjs/)
+  assert.doesNotMatch(text, /good\.mjs/)
+})
+
+test('apply_patch 抽路径：Update / Add / Delete / Move 都认，抽不到时跳过', () => {
+  const patch = [
+    '*** Begin Patch',
+    '*** Update File: a.mjs',
+    '*** Add File: b.py',
+    '*** Delete File: c.json',
+    '*** Move to: d.mjs',
+    '*** End Patch',
+  ].join('\n')
+  assert.deepEqual(extractPatchPaths({ name: 'apply_patch', arguments: { patch } }), ['a.mjs', 'b.py', 'c.json', 'd.mjs'])
+  assert.deepEqual(extractPatchPaths({ name: 'apply_patch', arguments: {} }), [])
+  assert.deepEqual(extractPaths({ name: 'apply_patch', arguments: { patch: '*** Update File: e.mjs' } }), ['e.mjs'])
+  assert.deepEqual(extractPaths({ name: 'apply_patch', arguments: 'not json' }), [])
+  assert.deepEqual(extractPaths({ name: 'read', arguments: { file_path: 'a.mjs' } }), [])
 })
 
 test('工具函数：路径提取 / 扩展名 / 错误摘要 / 配置归一', async () => {
