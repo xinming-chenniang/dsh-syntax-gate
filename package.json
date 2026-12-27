@@ -1,6 +1,6 @@
 {
   "name": "dsh-syntax-gate",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Syntax gate for AI edits: after every write/edit of .js/.mjs/.cjs/.py/.json, run the real parser and inject the parse error into the next step so the model fixes it immediately. Observes only; never blocks a tool call.",
   "license": "MIT",
   "type": "module",
@@ -36,7 +36,7 @@
     }
   },
   "engines": {
-    "dsh": ">=0.2.0-rc.2 <0.4.0",
+    "dsh": ">=0.2.0-rc.2 <0.5.0-0",
     "node": ">=20"
   },
   "scripts": {
